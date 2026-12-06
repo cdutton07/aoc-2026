@@ -34,12 +34,12 @@ def dist(p1, p2):
 # Find all coord posibilities for a given node given known nodes
 def coords(node, known = []):
     if known:
-        known = [(val[0][0], val[0][1], bfs(val[1], node)) for val in known]
+        known = [val[0:2] + [bfs(val[2], node)] for val in known]
     else:
         known = [
-            (47, 30, bfs(1, node)),
-            (29, 59, bfs(2, node)),
-            (56, 35, bfs(3, node))
+            [47, 30, bfs(1, node)],
+            [29, 59, bfs(2, node)],
+            [56, 35, bfs(3, node)]
         ]
 
     known = sorted(known, key=lambda x: x[2]) # Finds closest known point
@@ -49,15 +49,15 @@ def coords(node, known = []):
         for dy in [-dy, dy]:
             x,y = known[0][0] + dx, known[0][1] + dy
             for cord in known[1:]: # Checks the distance with every other known point
-                if dist((x, y), (cord[0], cord[1])) != cord[2]:
+                if dist((x, y), cord[0:2]) != cord[2]:
                     break
             else: # If all distances match, add to possible coords
-                cords.append((x, y)) 
+                cords.append([x, y]) 
     return cords
 
 # Find corners by edge count and generate posible coords for each
 corners = [key for key in graph if len(graph[key]) == 2]
-corner_coords = [coords(key) for key in graph if len(graph[key]) == 2]
+corner_coords = [coords(key) for key in corners]
 side = int(len(graph) ** 0.5)-1
 valid_dists = {side, 2*side}
 
@@ -67,7 +67,7 @@ for c1 in corner_coords[0]:
         for c3 in corner_coords[2]:
             for c4 in corner_coords[3]:
                 if {dist(c1, c2), dist(c1, c3), dist(c1, c4), dist(c2, c3), dist(c2, c4), dist(c3, c4)} == valid_dists:
-                    corners = [(c1, corners[0]), (c2, corners[1]), (c3, corners[2]), (c4, corners[3])]
+                    corners = [c1 + [corners[0]], c2 + [corners[1]], c3 + [corners[2]], c4 + [corners[3]]]
                     break
 
 # Given 4 corners, brute force light 2026. With 4 corners its guranteed to find a unique solution
